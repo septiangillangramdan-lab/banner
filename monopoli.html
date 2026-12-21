@@ -1,0 +1,50 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Monopoli Nusantara</title><style>
+body{margin:0;background:#0b0f20;color:#eef;font:14px system-ui,sans-serif;padding:8px;max-width:480px;margin:auto}
+#b{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,11.5vw);grid-auto-flow:row;gap:2px}
+@media(min-width:480px){#b{grid-template-rows:repeat(8,56px)}}
+.t{background:#1b2240;border-radius:5px;border-top:4px solid #333;font-size:8px;text-align:center;overflow:hidden;position:relative}
+.t b{position:absolute;left:0;right:0;bottom:0;font-size:12px}
+#c{grid-area:2/2/8/8;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:6px;text-align:center}
+#d{font-size:30px}button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 16px;background:#8b5cf6;color:#fff;margin:2px}
+#l{margin-top:8px;font-size:12px;color:#9aa4cc;line-height:1.6}</style></head><body>
+<h3 style="margin:4px 0">Monopoli Nusantara</h3><div id="s"></div><div id="b"><div id="c"><div id="d">🎲</div><div id="m">Giliran kamu</div><div id="a"></div></div></div><div id="l"></div>
+<script>
+const B=[
+    { t: 'go', n: 'START' },
+    { t: 'prop', n: 'Kupang', p: 60, grp: 1 }, { t: 'chest', n: 'Dana Umum' }, { t: 'prop', n: 'Mataram', p: 60, grp: 1 },
+    { t: 'tax', n: 'Pajak Penghasilan', p: 100 }, { t: 'rail', n: 'Stasiun Gambir', p: 200 }, { t: 'prop', n: 'Pontianak', p: 100, grp: 2 },
+    { t: 'jail', n: 'Penjara' },
+    { t: 'prop', n: 'Palembang', p: 100, grp: 2 }, { t: 'prop', n: 'Padang', p: 120, grp: 2 }, { t: 'chance', n: 'Kesempatan' },
+    { t: 'prop', n: 'Makassar', p: 140, grp: 3 }, { t: 'rail', n: 'Stasiun Bandung', p: 200 }, { t: 'prop', n: 'Banjarmasin', p: 140, grp: 3 },
+    { t: 'free', n: 'Parkir Bebas' },
+    { t: 'prop', n: 'Manado', p: 160, grp: 3 }, { t: 'chest', n: 'Dana Umum' }, { t: 'prop', n: 'Semarang', p: 180, grp: 4 },
+    { t: 'prop', n: 'Medan', p: 180, grp: 4 }, { t: 'rail', n: 'Stasiun Senen', p: 200 }, { t: 'prop', n: 'Surabaya', p: 200, grp: 4 },
+    { t: 'gojail', n: 'Masuk Penjara' },
+    { t: 'prop', n: 'Yogyakarta', p: 240, grp: 5 }, { t: 'chance', n: 'Kesempatan' }, { t: 'prop', n: 'Bandung', p: 260, grp: 5 },
+    { t: 'tax', n: 'Pajak Barang Mewah', p: 150 }, { t: 'prop', n: 'Jakarta', p: 300, grp: 6 }, { t: 'prop', n: 'Bali', p: 320, grp: 6 }
+],G=['','#a1623a','#38bdf8','#ec4899','#fb923c','#ef4444','#6366f1'],$=i=>document.getElementById(i)
+let P,own,turn,round,log
+const rnd=n=>1+Math.random()*n|0
+function start(){P=[{n:'Kamu',c:1500,p:0,j:0,i:'🔴'},{n:'Bot',c:1500,p:0,j:0,i:'🔵'}];own={};turn=0;round=1;log=[];say('Giliran kamu');ask([['Lempar dadu',roll]]);draw()}
+function say(t){$('m').textContent=t;log.unshift(t);draw()}
+function ask(l){$('a').innerHTML='';l.forEach(([t,f])=>{const x=document.createElement('button');x.textContent=t;x.onclick=()=>{$('a').innerHTML='';f()};$('a').appendChild(x)})}
+function pos(i){return i<8?[1,i+1]:i<15?[i-6,8]:i<22?[8,22-i]:[29-i,1]}
+function draw(){if(!P)return;$('b').querySelectorAll('.t').forEach(e=>e.remove())
+B.forEach((t,i)=>{const e=document.createElement('div'),[r,c]=pos(i);e.className='t';e.style.gridArea=r+'/'+c;if(t.grp)e.style.borderTopColor=G[t.grp];if(i in own)e.style.background=own[i]?'#173a6b':'#6b1730';e.innerHTML=t.n+(t.p?'<br>'+t.p:'')+'<b>'+P.filter(p=>p.p==i).map(p=>p.i).join('')+'</b>';$('b').appendChild(e)})
+$('s').textContent=P.map(p=>p.i+' '+p.n+': '+p.c).join('   ')+'   | Putaran '+round+'/25';$('l').innerHTML=log.slice(0,6).join('<br>')}
+function roll(){const p=P[turn],x=rnd(6),y=rnd(6);$('d').textContent='⚀⚁⚂⚃⚄⚅'[x-1]+' '+'⚀⚁⚂⚃⚄⚅'[y-1]
+if(p.j){if(x!=y&&p.j<3){p.j++;say(p.n+' masih di penjara');return end()}if(x!=y)p.c-=50;p.j=0}
+const n=p.p+x+y;if(n>=28){p.c+=200;say(p.n+' lewat START, +200')}p.p=n%28;land()}
+function land(){const p=P[turn],t=B[p.p],i=p.p;say(p.n+' di '+t.n)
+if(t.t=='gojail'){p.p=7;p.j=1;say(p.n+' masuk penjara')}
+else if(t.t=='tax'){p.c-=t.p;say(p.n+' bayar pajak '+t.p)}
+else if(t.t=='chance'||t.t=='chest'){const v=[100,50,200,-50,-100][rnd(5)-1];p.c+=v;say(t.n+': '+p.n+(v>0?' dapat ':' bayar ')+Math.abs(v))}
+else if(t.p){if(!(i in own)){if(p.c>=t.p){const buy=()=>{p.c-=t.p;own[i]=turn;say(p.n+' membeli '+t.n);end()}
+if(turn){return p.c-t.p>150?buy():end()}return ask([['Beli '+t.p,buy],['Lewati',end]])}}
+else if(own[i]!=turn){const full=t.grp&&B.every((u,k)=>u.grp!=t.grp||own[k]===own[i]),r=Math.round(t.p/(t.t=='rail'?4:8))*(full?2:1);p.c-=r;P[own[i]].c+=r;say(p.n+' bayar sewa '+r)}}
+end()}
+function end(){draw();const lose=P.find(p=>p.c<0)
+if(lose||(turn==1&&round>=25)){const w=lose?P.find(p=>p!=lose):[...P].sort((a,b)=>b.c-a.c)[0];say('🏆 '+w.n+' menang!');return ask([['Main lagi',start]])}
+if(turn)round++;turn^=1;draw();if(turn)setTimeout(roll,900);else ask([['Lempar dadu',roll]])}
+start()
+</script></body></html>
